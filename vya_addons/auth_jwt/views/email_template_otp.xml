@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<record id="email_template_signup_otp" model="mail.template">
+  <field name="name">Signup OTP</field>
+  <field name="model_id" ref="base.model_res_users"/>
+  <field name="subject">Your verification code</field>
+  <field name="email_from">${(user.email or 'noreply@example.com')}</field>
+  <field name="body_html"><![CDATA[
+        <p>Your verification code is:</p>
+        <h2>${ctx.get('otp')}</h2>
+        <p>This code expires in 10 minutes.</p>
+        ]]></field>
+</record>

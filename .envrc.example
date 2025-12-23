@@ -1,0 +1,11 @@
+# openssl rand -hex 32
+export VYA_JWT_SECRET=
+
+# jwt algorithm
+export VYA_JWT_ALGORITHM=HS256
+
+# jwt access_token ttl .e.g 15m
+export VYA_JWT_ACCESS_TTL=900
+
+# jwt refresh_token ttl .e.g 24h
+export VYA_JWT_REFRESH_TTL=86400

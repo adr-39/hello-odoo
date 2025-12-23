@@ -1,0 +1,231 @@
+:PROPERTIES:
+:header-args:restclient: :var auth-api-prefix="http://localhost:8069/v1/api/auth"
+:END:
+#+title: Api
+
+
+* Healthcheck
+#+begin_quote
+Just for testing purposes..
+#+end_quote
+
+** GET =/v1/api/healthcheck=
+#+begin_src restclient
+GET http://localhost:8069/v1/api/healthcheck
+#+end_src
+
+#+RESULTS:
+#+BEGIN_SRC js
+{
+  "status": "success"
+}
+// GET http://localhost:8069/v1/api/healthcheck
+// HTTP/1.1 200 OK
+// Server: Werkzeug/2.2.2 Python/3.11.11
+// Date: Mon, 22 Dec 2025 21:24:49 GMT
+// Content-Type: application/json
+// Content-Length: 21
+// X-Content-Type-Options: nosniff
+// Connection: close
+// Request duration: 0.004529s
+#+END_SRC
+
+* Authentication
+** POST =/v1/api/auth/register=
+#+begin_src restclient
+POST http://localhost:8069/v1/api/auth/register
+Content-Type: application/json
+
+{
+    "login": "ahmadrahimaim@gmail.com",
+    "password": "admin"
+}
+#+end_src
+
+#+RESULTS:
+#+BEGIN_SRC js
+{
+  "status": "success",
+  "message": "OTP sent"
+}
+// POST http://localhost:8069/v1/api/auth/register
+// HTTP/1.1 200 OK
+// Server: Werkzeug/2.2.2 Python/3.11.11
+// Date: Tue, 23 Dec 2025 05:23:52 GMT
+// Content-Type: application/json
+// Content-Length: 44
+// X-Content-Type-Options: nosniff
+// Connection: close
+// Request duration: 3.199811s
+#+END_SRC
+
+** POST =/v1/api/auth/login=
+#+begin_quote
+Shall return ~access_token~ and ~refresh_token~.
+#+end_quote
+
+#+begin_src restclient
+POST :auth-api-prefix/login
+Content-Type: application/json
+
+{
+    "login": "admin",
+    "password": "admin"
+}
+#+end_src
+
+#+RESULTS:
+#+BEGIN_SRC js
+{
+  "status": "success",
+  "data": {
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwiZXhwIjoxNzY2NDY5MTU0LjQ4Mzk2Nzh9.ufuq6FPEuSmYDL4haZYoDvZypUtkDBJZ_q_Hf00SGSI",
+    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidHlwZSI6InJlZnJlc2giLCJleHAiOjE3NjY1NTQ2NTQuNDgzOTY3OH0.WWueadVkdVRXYKmMRWQ-dxKkZy7NFLYELX69eLC9PgM"
+  }
+}
+// POST http://localhost:8069/v1/api/auth/login
+// HTTP/1.1 200 OK
+// Server: Werkzeug/2.2.2 Python/3.11.11
+// Date: Tue, 23 Dec 2025 05:37:34 GMT
+// Content-Type: application/json
+// Content-Length: 353
+// Set-Cookie: session_id=833040ca5d3e9323c1151f97700479c16fe37efb; Expires=Wed, 23 Dec 2026 05:37:34 GMT; Max-Age=604800; HttpOnly; Path=/
+// X-Content-Type-Options: nosniff
+// Connection: close
+// Request duration: 0.654679s
+#+END_SRC
+** POST =/v1/api/auth/verify-otp=
+#+begin_quote
+Shall verify and return success, now we are set to =/set-password=.
+#+end_quote
+
+#+begin_src restclient
+POST :auth-api-prefix/verify-otp
+Content-Type: application/json
+
+{
+  "login": "ahmadrahimaim@gmail.com",
+  "otp": "447274"
+}
+#+end_src
+
+#+RESULTS:
+#+BEGIN_SRC js
+{
+  "status": "success",
+  "data": {
+    "verification_token": "38adc08c-5061-4f03-b548-1141b256b75d"
+  }
+}
+// POST http://localhost:8069/v1/api/auth/verify-otp
+// HTTP/1.1 200 OK
+// Server: Werkzeug/2.2.2 Python/3.11.11
+// Date: Tue, 23 Dec 2025 05:24:07 GMT
+// Content-Type: application/json
+// Content-Length: 93
+// X-Content-Type-Options: nosniff
+// Connection: close
+// Request duration: 0.031178s
+#+END_SRC
+
+** POST =/v1/api/auth/set-password=
+#+begin_quote
+
+#+end_quote
+
+#+begin_src restclient
+POST :auth-api-prefix/set-password
+Content-Type: application/json
+
+{
+    "token": "38adc08c-5061-4f03-b548-1141b256b75d",
+    "name": "Ahmad Rahima",
+    "password": "secretive"
+}
+#+end_src
+
+#+RESULTS:
+#+BEGIN_SRC js
+{
+  "status": "success",
+  "uid": 13
+}
+// POST http://localhost:8069/v1/api/auth/set-password
+// HTTP/1.1 201 CREATED
+// Server: Werkzeug/2.2.2 Python/3.11.11
+// Date: Tue, 23 Dec 2025 05:32:16 GMT
+// Content-Type: application/json
+// Content-Length: 32
+// X-Content-Type-Options: nosniff
+// Connection: close
+// Request duration: 4.858248s
+#+END_SRC
+
+** POST =/v1/api/auth/refresh=
+#+begin_quote
+Shall rotate tokens and return *new* ~access_token~ and ~refresh_token~.
+#+end_quote
+
+#+begin_src restclient
+POST :auth-api-prefix/refresh
+Content-Type: application/json
+
+{
+    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidHlwZSI6InJlZnJlc2giLCJleHAiOjE3NjY1MjcwNjguNDEyMDE4fQ.YRuQueG25WyNww710CYJR8WuYZa8N6A9PPtYQJnOJZc"
+}
+#+end_src
+
+#+RESULTS:
+#+BEGIN_SRC js
+{
+  "data": {
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwiZXhwIjoxNzY2NDQyMjQ1Ljg0NzUxMjd9.XTr5tDRCVb6uA7plowI_0EbwF2UbeMMRnvBkZkbdJHU",
+    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidHlwZSI6InJlZnJlc2giLCJleHAiOjE3NjY1MjcwNjguNDEyMDE4fQ.YRuQueG25WyNww710CYJR8WuYZa8N6A9PPtYQJnOJZc"
+  },
+  "status": "success"
+}
+// POST http://localhost:8069/v1/api/auth/refresh
+// HTTP/1.1 200 OK
+// Server: Werkzeug/2.2.2 Python/3.11.11
+// Date: Mon, 22 Dec 2025 22:09:05 GMT
+// Content-Type: application/json
+// Content-Length: 352
+// X-Content-Type-Options: nosniff
+// Connection: close
+// Request duration: 0.019022s
+#+END_SRC
+
+** GET =/v1/api/auth/logout=
+#+begin_quote
+Shall do /nothing/ :)
+#+end_quote
+** GET =/v1/api/auth/whoami=
+#+begin_quote
+Shall return who the user is..
+#+end_quote
+
+#+begin_src restclient
+GET http://localhost:8069/v1/api/auth/whoami
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwiZXhwIjoxNzY2NDY5MTU0LjQ4Mzk2Nzh9.ufuq6FPEuSmYDL4haZYoDvZypUtkDBJZ_q_Hf00SGSI
+#+end_src
+
+#+RESULTS:
+#+BEGIN_SRC js
+{
+  "data": {
+    "user_id": 2
+  },
+  "status": "success"
+}
+// GET http://localhost:8069/v1/api/auth/whoami
+// HTTP/1.1 200 OK
+// Server: Werkzeug/2.2.2 Python/3.11.11
+// Date: Tue, 23 Dec 2025 05:38:05 GMT
+// Content-Type: application/json
+// Content-Length: 45
+// X-Content-Type-Options: nosniff
+// Connection: close
+// Request duration: 0.007583s
+#+END_SRC
+
+
