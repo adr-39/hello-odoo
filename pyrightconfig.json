@@ -1,0 +1,5 @@
+{
+  "extraPaths": ["odoo"],
+  "exclude": ["**/__pycache__", ".venv"],
+  "ignore": ["odoo/**"]
+}
